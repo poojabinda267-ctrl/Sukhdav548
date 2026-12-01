@@ -1,0 +1,25 @@
+name: TECH Decode Cloud PC - Windows 2022
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_minutes:
+        description: 'Session duration after setup (15-300 minutes)'
+        required: true
+        default: '120'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 360
+
+    steps:
+      - name: Install desktop experience
+        run: .\scripts\Install-Desktop.ps1
+
+      - name: Connect Tailscale and RustDesk
+        run: .\scripts\Setup-Remote.ps1
