@@ -1,25 +1,21 @@
-name: TECH Decode Cloud PC - Windows 2022
-
-on:
-  workflow_dispatch:
-    inputs:
-      session_minutes:
-        description: 'Session duration after setup (15-300 minutes)'
-        required: true
-        default: '120'
-        type: string
-
-permissions:
-  contents: read
-
-jobs:
-  desktop:
-    runs-on: windows-2022
-    timeout-minutes: 360
-
-    steps:
       - name: Install desktop experience
-        run: .\scripts\Install-Desktop.ps1
+        timeout-minutes: 8
+        working-directory: ${{ github.workspace }}
+        run: |
+          Write-Host "Current directory:"
+          Get-Location
 
-      - name: Connect Tailscale and RustDesk
-        run: .\scripts\Setup-Remote.ps1
+          Write-Host "Checking scripts folder:"
+          Get-ChildItem -Force
+
+          $script = Join-Path $env:GITHUB_WORKSPACE "scripts\Install-Desktop.ps1"
+
+          if (!(Test-Path $script)) {
+              throw "Install-Desktop.ps1 not found in: $script"
+          }
+
+          & $script
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "Desktop installation failed."
+          }
